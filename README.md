@@ -735,3 +735,14 @@ Issues and pull requests are welcome!
 ## License
 
 GPL-3.0
+
+### Task-scoped file access
+
+Shared agents can set `POB_RESTRICT_FILES=1` with a private per-task
+`POB_DIRECTORY`. The MCP dispatcher then validates file reads and writes before
+calling handlers: XML/import size limits, relative build names, explicit reload
+filenames, export confinement, and symlink checks including preset/snapshot
+storage. A distinct server process is still required for each independent live
+build. This option does not isolate the process itself; configure operating-system
+permissions separately. Desktop installations retain their existing behavior
+when the option is unset.

@@ -4,6 +4,8 @@
  * Routes MCP tool calls to their corresponding handlers with proper context.
  */
 
+import { prepareTaskArguments } from "./taskFilePolicy.js";
+
 import type { OptimizationConstraints } from "../types/optimization.js";
 import type { ContextBuilder } from "../utils/contextBuilder.js";
 import type { TradeApiClient } from "../services/tradeClient.js";
@@ -117,6 +119,9 @@ export async function routeToolCall(
 
   // Create handler contexts using contextBuilder
   const handlerContext = deps.contextBuilder.buildHandlerContext();
+  if (process.env.POB_RESTRICT_FILES === '1') {
+    args = await prepareTaskArguments(name, args ?? {}, handlerContext.pobDirectory);
+  }
   const watchContext = deps.contextBuilder.buildWatchContext();
   const treeContext = handlerContext; // tree ops need the same fields as handler context
   const luaContext = deps.contextBuilder.buildLuaContext();
