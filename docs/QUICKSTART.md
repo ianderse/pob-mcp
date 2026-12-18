@@ -14,12 +14,12 @@ An MCP server that lets Claude:
 
 ### 1. Get Your Builds from PC → Mac
 
-See `TRANSFER_GUIDE.md` for detailed instructions, but basically:
+In short:
 - Locate builds on PC: `C:\Users\<You>\Documents\Path of Building\Builds\`
 - Copy all `.xml` files
-- Put them on Mac: `~/Documents/Path of Building/Builds/`
+- Put them on Mac: `~/Library/Application Support/Path of Building/Builds/`
 
-Tip: If your builds are not detected, set `POB_DIRECTORY` in your Claude config to the exact folder path (the server’s default on macOS is `~/Path of Building/Builds`).
+Tip: On macOS the server looks in `~/Library/Application Support/Path of Building/Builds` first, then `~/Path of Building/Builds`. If your builds are not detected, set `POB_DIRECTORY` in your Claude config to the exact folder path; it overrides that default.
 
 ### 2. Configure Claude Desktop
 

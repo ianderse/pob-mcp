@@ -43,7 +43,7 @@ This guide provides comprehensive test cases for all features of the Path of Bui
         "POB_LUA_ENABLED": "true",
         "POB_FORK_PATH": "/path/to/PathOfBuilding/src",
         "POB_CMD": "luajit",
-        "POB_TIMEOUT_MS": "10000"
+        "POB_TIMEOUT_MS": "30000"
       }
     }
   }
@@ -845,12 +845,10 @@ After any code changes, verify:
 
 ### Phase 3 Features Still Work
 - [ ] compare_trees
-- [ ] test_allocation
-- [ ] plan_tree
+- [ ] lua_simulate
 - [ ] get_nearby_nodes
 - [ ] find_path_to_node
-- [ ] allocate_nodes
-- [ ] get_build_xml
+- [ ] update_tree_delta
 - [ ] refresh_tree_data
 
 ### Phase 4 Features Still Work
@@ -892,7 +890,7 @@ sudo apt-get install luajit
 
 ### Issue: "Timed out waiting for response"
 **Solution**:
-- Increase POB_TIMEOUT_MS (default 10000ms)
+- Increase POB_TIMEOUT_MS (default 30000ms)
 - Verify PoB fork installation is complete
 - Check if HeadlessWrapper.lua has syntax errors
 
