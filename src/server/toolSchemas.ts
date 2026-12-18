@@ -319,8 +319,9 @@ export function getToolSchemas(): ToolSchema[] {
           },
           max_results: {
             type: "number",
-            description: "Maximum affix groups to return (default 10).",
+            description: "Maximum affix groups to return (default 10, max 20).",
             default: 10,
+            maximum: 20,
           },
         },
         required: ["search"],

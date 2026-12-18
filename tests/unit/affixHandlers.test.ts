@@ -36,6 +36,20 @@ withPoB('affix tools', () => {
     expect(text).toContain('rolls on: armour, ring, amulet, belt, quiver');
   });
 
+  it('caps affix groups at 20 however large max_results is', async () => {
+    const text = textOf(await handleFindAffixTiers({ search: 'life', max_results: 50 }));
+
+    expect(text.match(/^\S+ — /gm)?.length).toBe(20);
+  });
+
+  it('falls back to 10 affix groups when max_results is not a number', async () => {
+    for (const maxResults of ['abc', null]) {
+      const text = textOf(await handleFindAffixTiers({ search: 'life', max_results: maxResults as unknown as number }));
+
+      expect(text.match(/^\S+ — /gm)?.length).toBe(10);
+    }
+  });
+
   it('points at the base tag vocabulary when a slot filter matches nothing', async () => {
     const text = textOf(await handleFindAffixTiers({ search: 'Chaos Resistance', slot_tags: ['chest'] }));
 

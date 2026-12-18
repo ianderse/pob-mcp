@@ -98,6 +98,8 @@ export async function handleListCraftableMods(args: {
   });
 }
 
+const MAX_AFFIX_GROUPS = 20;
+
 export async function handleFindAffixTiers(args: {
   search: string;
   affix_type?: string;
@@ -109,13 +111,14 @@ export async function handleFindAffixTiers(args: {
   return wrapHandler("find affix tiers", async () => {
     if (!args.search) throw new Error("search was empty. Pass the stat wording you need, e.g. 'Chaos Resistance'.");
 
+    const requested = Number(args.max_results ?? 10);
     const result = findAffixTiers({
       search: args.search,
       affixType: affixType(args.affix_type),
       slotTags: args.slot_tags,
       maxItemLevel: args.max_item_level,
       includeUnobtainable: args.include_unobtainable ?? false,
-      limit: args.max_results ?? 10,
+      limit: Number.isNaN(requested) ? 10 : Math.min(Math.max(requested, 1), MAX_AFFIX_GROUPS),
     });
 
     if (!result.groups.length) {
