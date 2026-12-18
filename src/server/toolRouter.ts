@@ -888,6 +888,7 @@ export async function routeToolCall(
         item_level: Number(args?.item_level ?? 0),
         affix_type: args?.affix_type === undefined ? undefined : String(args.affix_type),
         search: args?.search === undefined ? undefined : String(args.search),
+        limit: args?.limit === undefined ? undefined : Number(args.limit),
       });
 
     case "find_affix_tiers":

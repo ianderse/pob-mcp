@@ -284,6 +284,10 @@ export function getToolSchemas(): ToolSchema[] {
             type: "string",
             description: "Optional wording, affix name, group or mod tag filter (e.g. 'Cold Resistance', 'life').",
           },
+          limit: {
+            type: "number",
+            description: "Maximum entries listed per section. Default 25; the rest are counted, not listed.",
+          },
         },
         required: ["item_class", "item_level"],
       },
