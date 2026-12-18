@@ -1,9 +1,9 @@
 import type { AilmentReport, BatchChange, PoBLuaApiClient } from "../pobLuaBridge.js";
 import { noteIgnoredError } from '../utils/errorHandling.js';
 import { handleGetBuildIssues } from "./buildGoalsHandlers.js";
-import fs from "fs/promises";
 import { wrapHandler } from "../utils/errorHandling.js";
 import { buildFileName, resolveBuildFile } from "../utils/pathSanitizer.js";
+import { readBuildFile } from "../utils/namedBuild.js";
 import type { BuildService } from "../services/buildService.js";
 import { computeStatWeights, type ProbeResult, type StatWeightReport, type WeightFocus } from "../services/statWeights.js";
 import { parsePobShareInput, fetchPobShareCode } from "../services/pobShareFetch.js";
@@ -200,7 +200,7 @@ export async function handleLuaLoadBuild(
     if (buildName) {
       const buildPath = resolveBuildFile(buildName, context.pobDirectory);
       sourcePath = buildPath;
-      xml = await fs.readFile(buildPath, 'utf-8');
+      xml = await readBuildFile(buildName, context.pobDirectory);
       // Use the build filename as the name if not specified
       if (!name) {
         name = buildName.replace(/\.xml$/i, '');
@@ -910,7 +910,7 @@ export async function handleLuaReloadBuild(context: LuaHandlerContext, buildName
 
     const fileName = buildFileName(targetName);
     const buildPath = resolveBuildFile(fileName, context.pobDirectory);
-    const xml = await fs.readFile(buildPath, 'utf-8');
+    const xml = await readBuildFile(fileName, context.pobDirectory);
     const name = fileName.replace(/\.xml$/i, '');
     await luaClient.loadBuildXml(xml, name, buildPath);
 

@@ -22,8 +22,10 @@ describe('readNamedBuild', () => {
     await expect(readNamedBuild('Mine.xml', dir)).resolves.toBe('<PathOfBuilding/>');
   });
 
-  it('should name the build, the directory, and the in-memory route it did not take', async () => {
-    await expect(readNamedBuild('Ghost', dir)).rejects.toThrow(/Ghost.*not found in.*omit build_name/s);
+  it('should name the build and list the available ones', async () => {
+    await fs.writeFile(path.join(dir, 'Mine.xml'), '<PathOfBuilding/>');
+
+    await expect(readNamedBuild('Ghost', dir)).rejects.toThrow('Build "Ghost" not found. Available builds: Mine.xml. Use list_builds for the full list.');
   });
 });
 

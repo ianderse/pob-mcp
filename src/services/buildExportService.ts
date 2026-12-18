@@ -6,6 +6,7 @@ import fs from "fs/promises";
 import path from "path";
 import type { PoBBuild, SnapshotMetadata } from "../types.js";
 import { buildFileName, resolveBuildFile, sanitizeBuildName } from "../utils/pathSanitizer.js";
+import { readBuildFile } from "../utils/namedBuild.js";
 
 interface ExportOptions {
   outputName: string;
@@ -81,7 +82,7 @@ export class BuildExportService {
   async saveTree(options: SaveTreeOptions): Promise<{ message: string; backupPath?: string }> {
     const buildPath = resolveBuildFile(options.buildName, this.pobDirectory);
 
-    const original = await fs.readFile(buildPath, 'utf8');
+    const original = await readBuildFile(options.buildName, this.pobDirectory);
     const document = new BuildXml(original);
     const oldNodes = document.setTree(options.nodes, options.masteryEffects);
     let backupPath: string | undefined;
@@ -117,8 +118,7 @@ export class BuildExportService {
     const snapshotPath = path.join(buildSnapshotDir, snapshotFileName);
 
     // Read and copy build
-    const buildPath = resolveBuildFile(options.buildName, this.pobDirectory);
-    const buildContent = await fs.readFile(buildPath, 'utf-8');
+    const buildContent = await readBuildFile(options.buildName, this.pobDirectory);
     await atomicWriteFile(snapshotPath, buildContent, false);
 
     // Create metadata — taken from the XML we just snapshotted (PlayerStat is
@@ -262,8 +262,7 @@ export class BuildExportService {
       backupId = timestamp.toISOString().replace(/[:.]/g, '-') + '-' + randomUUID().slice(0, 8);
 
       const backupPath = path.join(buildSnapshotDir, `${backupId}_before-restore.xml`);
-      const buildPath = resolveBuildFile(options.buildName, this.pobDirectory);
-      const currentContent = await fs.readFile(buildPath, 'utf-8');
+      const currentContent = await readBuildFile(options.buildName, this.pobDirectory);
       await atomicWriteFile(backupPath, currentContent, false);
     }
 
@@ -308,7 +307,6 @@ export class BuildExportService {
    * Create a timestamped backup of a build
    */
   private async createBackup(buildName: string): Promise<string> {
-    const buildPath = resolveBuildFile(buildName, this.pobDirectory);
     const buildSnapshotDir = sanitizeBuildName(buildFileName(buildName), this.snapshotDirectory);
     await fs.mkdir(buildSnapshotDir, { recursive: true });
 
@@ -316,7 +314,7 @@ export class BuildExportService {
     const backupFileName = `${timestamp}_backup.xml`;
     const backupPath = path.join(buildSnapshotDir, backupFileName);
 
-    const content = await fs.readFile(buildPath, 'utf-8');
+    const content = await readBuildFile(buildName, this.pobDirectory);
     await atomicWriteFile(backupPath, content, false);
 
     return backupPath;
