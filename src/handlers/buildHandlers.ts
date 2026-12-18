@@ -1,10 +1,10 @@
 import type { TreeAnalysisResult } from "../types.js";
 import { noteIgnoredError } from '../utils/errorHandling.js';
 import type { HandlerContext } from "../utils/contextBuilder.js";
-import fs from "fs/promises";
 import { wrapHandler } from "../utils/errorHandling.js";
 import { atomicWriteFile } from "../utils/atomicWrite.js";
 import { resolveBuildFile } from "../utils/pathSanitizer.js";
+import { readBuildFile } from "../utils/namedBuild.js";
 import { BOOTSTRAP_BUILD_NAME } from "../server/bootstrapBuild.js";
 import type { ItemSetEntry, PoBLuaApiClient, SpecEntry, StatsExport } from "../pobLuaBridge.js";
 export type { HandlerContext } from "../utils/contextBuilder.js";
@@ -67,7 +67,7 @@ export async function handleAnalyzeBuild(context: HandlerContext, buildName: str
 
       if (shouldLoad) {
         const buildPath = resolveBuildFile(buildName, context.pobDirectory);
-        const buildXml = await fs.readFile(buildPath, 'utf-8');
+        const buildXml = await readBuildFile(buildName, context.pobDirectory);
         await luaClient.loadBuildXml(buildXml, buildName.replace(/\.xml$/i, ""), buildPath);
       }
       if (!luaSkipped) {
@@ -236,7 +236,7 @@ export async function handleCompareBuilds(context: HandlerContext, build1Name: s
   // (e.g. resistances from a different gear set than the one the user expects).
   const loadEndgame = async (luaClient: PoBLuaApiClient, buildName: string) => {
     const buildPath = resolveBuildFile(buildName, context.pobDirectory);
-    const buildXml = await fs.readFile(buildPath, 'utf-8');
+    const buildXml = await readBuildFile(buildName, context.pobDirectory);
     const displayName = buildName.replace(/\.xml$/i, '').split(/[/\\]/).pop() ?? buildName;
     await luaClient.loadBuildXml(buildXml, displayName, buildPath);
 
@@ -452,7 +452,7 @@ export async function handleGetBuildNotes(context: HandlerContext, buildName: st
 export async function handleSetBuildNotes(context: HandlerContext, buildName: string, notes: string) {
   return wrapHandler('set build notes', async () => {
     const buildPath = resolveBuildFile(buildName, context.pobDirectory);
-    let xml = await fs.readFile(buildPath, 'utf-8');
+    let xml = await readBuildFile(buildName, context.pobDirectory);
 
     // XML-escape the notes content so special characters don't corrupt the build file
     const escaped = notes
