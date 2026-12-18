@@ -242,7 +242,7 @@ Notes
      - `POB_FORK_PATH` (default: `~/Projects/PathOfBuilding/src`)
      - `POB_CMD` (default: `luajit`)
      - `POB_ARGS` (default: `HeadlessWrapper.lua`)
-     - `POB_TIMEOUT_MS` (default: `10000`)
+     - `POB_TIMEOUT_MS` (default: `30000`)
 
 5. Update docs
    - README: add “Headless PoB Integration” section with prerequisites and usage.
@@ -253,7 +253,7 @@ Notes
   - Return clear error and suggest `brew install luajit` or verify `POB_FORK_PATH`.
   - Keep XML‑only tools available; do not crash MCP.
 - Request timeouts:
-  - Per‑request timeout (default 10s). On timeout: kill process, report error, advise retry.
+  - Per‑request timeout (default 30s). On timeout: kill process, report error, advise retry.
 - Invalid inputs:
   - Validate JSON schema before calling bridge; return explicit field errors.
 - Process exits mid‑request:

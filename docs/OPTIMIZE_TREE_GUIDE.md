@@ -489,6 +489,6 @@ constraints: {
 
 - `suggest_optimal_nodes` - Quick node recommendations
 - `get_nearby_nodes` - Discover reachable nodes
-- `allocate_nodes` - Test specific allocations
-- `test_allocation` - What-if analysis
+- `update_tree_delta` - Add or remove specific nodes
+- `lua_simulate` - What-if passive allocation
 - `analyze_defenses` - Identify defensive weaknesses

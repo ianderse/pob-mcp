@@ -9,7 +9,7 @@ Intelligently analyzes your build and recommends the **best passive tree nodes**
 ```
 suggest_optimal_nodes(
   build_name: "MyBuild.xml",
-  goal: "maximize_life"
+  goal: "life"
 )
 ```
 
@@ -17,73 +17,37 @@ suggest_optimal_nodes(
 
 ## Supported Goals
 
-### Offense
-- `maximize_dps` - Total DPS
-- `maximize_hit_dps` - Hit damage only
-- `maximize_dot_dps` - DoT damage only
-- `crit_chance` - Crit chance
-- `crit_multi` - Crit multiplier
-- `attack_speed` - Attack speed
-- `cast_speed` - Cast speed
+- `damage` - Damage, weighted towards your build's archetype
+- `dps` - DPS, weighted towards your build's archetype
+- `defense` - Life, armour, evasion, block and energy shield
+- `life` - Maximum life
+- `es` - Maximum energy shield
+- `resist` - Elemental resistances
+- `speed` - Attack, cast and movement speed
 
-### Defense
-- `maximize_life` - Life pool
-- `maximize_es` - Energy shield
-- `maximize_ehp` - Life + ES
-- `resistances` - Lowest resistance
-- `armour` - Armour rating
-- `evasion` - Evasion rating
-- `block` - Block chance
-- `spell_block` - Spell block chance
-
-### Utility
-- `movement_speed` - Movement speed
-- `mana_regen` - Mana regen
-- `life_regen` - Life regen
-- `attributes` - Total STR/DEX/INT
-
-### Balanced
-- `balanced` - Mix of offense/defense
-- `league_start` - Leveling priorities (60% life, 40% DPS)
+Any other value is used as a literal search keyword, so use one of the goals above.
 
 ## Natural Language Support
 
 You can also use natural language:
-- "increase life" → `maximize_life`
-- "more damage" → `maximize_dps`
-- "get tankier" → `maximize_ehp`
-- "crit multi" → `crit_multi`
+- "increase life" → `life`
+- "more damage" → `damage`
+- "get tankier" → `defense`
+- "cap my resistances" → `resist`
 
-## Advanced Parameters
+## Parameters
 
 ```
 suggest_optimal_nodes(
   build_name: "MyBuild.xml",
-  goal: "maximize_dps",
-  max_points: 15,        // Max points to spend (default: 10)
-  max_distance: 7,       // Max search distance (default: 5)
-  min_efficiency: 100,   // Min DPS/point (default: 0)
-  include_keystones: true // Include keystones (default: true)
+  goal: "damage",
+  points_available: 15
 )
 ```
 
-### When to Adjust Parameters
-
-**Increase `max_points`:**
-- You have many unallocated points
-- Willing to invest heavily in one direction
-
-**Increase `max_distance`:**
-- Not finding good recommendations
-- Want to explore further from current tree
-
-**Increase `min_efficiency`:**
-- Only want the very best nodes
-- Filter out mediocre options
-
-**Disable `include_keystones`:**
-- Don't want major build-changing nodes
-- Only want incremental improvements
+- `build_name` (required): build file to load
+- `goal` (required): one of the goals above
+- `points_available` (optional): passive points to spend (default: 10)
 
 ## Example Workflows
 
@@ -91,63 +55,31 @@ suggest_optimal_nodes(
 ```
 User: "Suggest nodes to increase my DPS"
 
-suggest_optimal_nodes(build_name="Deadeye.xml", goal="maximize_dps")
+suggest_optimal_nodes(build_name="Deadeye.xml", goal="damage")
 
 → Returns: Top DPS nodes
 → Pick: #1 recommendation
-→ Use: allocate_nodes(build_name="Deadeye.xml", node_ids=[...])
 ```
 
 ### 2. Defensive Improvements
 ```
 User: "I'm too squishy, need more life"
 
-suggest_optimal_nodes(build_name="GlassCannon.xml", goal="maximize_life", max_points=15)
+suggest_optimal_nodes(build_name="GlassCannon.xml", goal="life", points_available=15)
 
 → Returns: Life nodes
 → Current: 3,200 life
 → Projected: 5,100 life (+59% with top 3)
 ```
 
-### 3. Crit Build Optimization
-```
-User: "Where can I get more crit multi?"
-
-suggest_optimal_nodes(build_name="CritBow.xml", goal="crit_multi", max_distance=7)
-
-→ Searches further from tree
-→ Returns: Crit multi nodes ranked by efficiency
-→ Shows secondary benefits (DPS, accuracy, etc.)
-```
-
-### 4. League Start Character
-```
-User: "Best nodes for leveling a new Witch?"
-
-suggest_optimal_nodes(build_name="Witch_L50.xml", goal="league_start")
-
-→ Prioritizes survivability (60%) and damage (40%)
-→ Suggests efficient leveling nodes
-```
-
-### 5. Resistance Fixing
+### 3. Resistance Fixing
 ```
 User: "Need to cap my resistances"
 
-suggest_optimal_nodes(build_name="MyBuild.xml", goal="resistances")
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="resist")
 
 → Targets lowest resistance
 → Shows resistance nodes ranked by efficiency
-```
-
-### 6. Balanced Growth
-```
-User: "Help me balance offense and defense"
-
-suggest_optimal_nodes(build_name="MyBuild.xml", goal="balanced")
-
-→ Scores nodes on combined DPS + Life benefit
-→ Returns well-rounded recommendations
 ```
 
 ## Understanding the Output
@@ -158,7 +90,6 @@ suggest_optimal_nodes(build_name="MyBuild.xml", goal="balanced")
    Path: 4 nodes to allocate
    Stat Gain: +720 (+17.1% increase)
    Bonus: +30 STR
-   → Use: allocate_nodes(build_name="Deadeye.xml", node_ids=["12345", "23456", "34567", "26725"])
 ```
 
 **Breakdown:**
@@ -171,7 +102,6 @@ suggest_optimal_nodes(build_name="MyBuild.xml", goal="balanced")
 - `Stat Gain: +720` = Total life increase
 - `+17.1% increase` = Percentage improvement
 - `Bonus: +30 STR` = Secondary benefits
-- `→ Use: allocate_nodes(...)` = Ready-to-run command
 
 ### Summary Section
 ```
@@ -199,7 +129,7 @@ Current: 4,200 → Projected: 5,920 (+41% increase)
 **Best Practice:**
 1. Run `suggest_optimal_nodes`
 2. Pick top recommendation
-3. Run `allocate_nodes` to test it
+3. Test it with `lua_simulate`, then apply it with `update_tree_delta`
 4. If good, keep it
 5. Re-run `suggest_optimal_nodes` to find next best
 6. Repeat until satisfied
@@ -217,15 +147,13 @@ This ensures each allocation is optimal given the current tree.
 ### Q: Why do some nodes show "Bonus" stats?
 **A:** Secondary benefits. E.g., a life node might also give +30 STR, which improves melee damage if you scale with STR.
 
-### Q: What if I get "No recommendations found"?
+### Q: What if I get "No unallocated nodes found"?
 **A:** Try:
-- Increasing `max_distance` (default is 5)
-- Lowering `min_efficiency` (default is 0)
-- Enabling keystones if disabled
 - Choosing a different goal
+- Checking for unallocated nodes near your tree with `get_nearby_nodes`
 
-### Q: Can I use this for keystones?
-**A:** Yes! Keystones are included by default. Set `include_keystones: false` to exclude them.
+### Q: Are keystones included?
+**A:** Yes! Keystones are searched alongside notables and are marked `[KEYSTONE]`.
 
 ### Q: How long does it take?
 **A:** Typically 20-30 seconds for ~20 candidates. Each candidate requires pathfinding + Lua stat calculation (~1s each).
@@ -238,51 +166,32 @@ This ensures each allocation is optimal given the current tree.
 
 ## Tips & Tricks
 
-### 1. Start Broad, Then Narrow
+### 1. Compare Goals
 ```
-# First pass: See all options
-suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps")
-
-# Second pass: Only the best
-suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps", min_efficiency=200)
-```
-
-### 2. Compare Goals
-```
-# What gives more DPS?
-suggest_optimal_nodes(build="MyBuild.xml", goal="crit_chance")
-suggest_optimal_nodes(build="MyBuild.xml", goal="crit_multi")
+# What gives more damage?
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="damage")
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="resist")
 
 # Compare top recommendations
 ```
 
-### 3. Budget Planning
+### 2. Budget Planning
 ```
 # I have 20 points total, plan in chunks
-suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_life", max_points=7)
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="life", points_available=7)
 # Allocate top 2-3
-suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps", max_points=7)
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="damage", points_available=7)
 # Allocate top 2-3
 # etc.
 ```
 
-### 4. Distant Exploration
+### 3. Early Versus Late Levels
 ```
-# See what's 8-10 nodes away
-suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps", max_distance=10)
-# Might find very efficient clusters further out
-```
+# Early levels: focus survivability
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="life")
 
-### 5. League Start Optimization
-```
-# Level 30-50: Focus survivability
-suggest_optimal_nodes(build="MyBuild.xml", goal="league_start")
-
-# Level 50-70: Shift to damage
-suggest_optimal_nodes(build="MyBuild.xml", goal="balanced")
-
-# Level 70+: Pure damage
-suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps")
+# Later levels: focus damage
+suggest_optimal_nodes(build_name="MyBuild.xml", goal="damage")
 ```
 
 ## Troubleshooting
@@ -290,30 +199,22 @@ suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps")
 ### "Lua bridge required"
 **Solution:** Enable `POB_LUA_ENABLED=true` in your config. This tool requires the Lua bridge for accurate stat calculations.
 
-### "No candidate nodes found"
+### "No unallocated nodes found matching"
 **Solutions:**
-- Increase `max_distance` (try 7 or 10)
-- Enable keystones if disabled
+- Try a different goal: damage, defense, life, es, resist, speed
 - Check if build has room to expand (not fully optimized)
-
-### "No nodes met minimum efficiency threshold"
-**Solutions:**
-- Lower `min_efficiency` to 0
-- Increase `max_distance` to find better options
-- Consider a different goal
 
 ### Recommendations seem wrong
 **Check:**
-- Is the goal correct? ("maximize_dps" vs "maximize_hit_dps")
+- Is the goal one of the supported goals above?
 - Is the build loaded correctly? (verify with `lua_get_stats`)
 - Are you comparing efficiency or absolute gain? (efficiency is key)
 
 ## Performance Notes
 
 - **Fast:** 20-30 seconds for typical search
-- **Scalable:** Adjusting `max_distance` increases search space exponentially
 - **Memory:** Uses PoB Lua bridge (requires ~100MB RAM)
-- **Optimal:** `max_distance=5`, `max_points=10` balances thoroughness vs speed
+- **Default:** `points_available` is 10
 
 ## Related Tools
 
@@ -321,16 +222,16 @@ suggest_optimal_nodes(build="MyBuild.xml", goal="maximize_dps")
 1. `suggest_optimal_nodes` ← **AI recommendations (start here!)**
 2. `get_nearby_nodes` ← Manual discovery
 3. `find_path_to_node` ← Manual pathfinding
-4. `allocate_nodes` ← Testing stat impact
+4. `lua_simulate` ← Testing stat impact
 
 **Analysis Workflow:**
 1. `analyze_defenses` ← Identify weaknesses
-2. `suggest_optimal_nodes(goal="maximize_life")` ← Fix low life
-3. `suggest_optimal_nodes(goal="resistances")` ← Fix resists
+2. `suggest_optimal_nodes(goal="life")` ← Fix low life
+3. `suggest_optimal_nodes(goal="resist")` ← Fix resists
 4. `analyze_defenses` ← Verify improvements
 
 ---
 
 **Ready to optimize your build?**
 
-Start with: `suggest_optimal_nodes(build_name="YourBuild.xml", goal="maximize_dps")`
+Start with: `suggest_optimal_nodes(build_name="YourBuild.xml", goal="damage")`

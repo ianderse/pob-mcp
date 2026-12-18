@@ -12,7 +12,7 @@ POB_DIRECTORY="/path/to/Path of Building/Builds"
 POB_LUA_ENABLED="true"                              # Enable Lua bridge
 POB_FORK_PATH="/path/to/PathOfBuilding/src"        # Path of Building src location
 POB_CMD="luajit"                                    # LuaJIT command
-POB_TIMEOUT_MS="10000"                              # Request timeout (10s)
+POB_TIMEOUT_MS="30000"                              # Request timeout (30s)
 ```
 
 ### Trade API (Optional)
@@ -59,12 +59,11 @@ POE_TRADE_ENABLED="true"                           # Enable Trade API tools
 | Tool | Purpose | Example |
 |------|---------|---------|
 | `compare_trees` | Compare builds' trees | "Compare BuildA.xml and BuildB.xml" |
-| `test_allocation` | What-if analysis | "Test allocating Point Blank" |
-| `plan_tree` | Plan from goals | "Plan crit bow Deadeye pathing" |
+| `lua_simulate` | What-if passive allocation | "Test allocating Point Blank" |
 | `get_nearby_nodes` | Discover nearby notables | "Nearby life notables within 5" |
 | `find_path_to_node` | Shortest path to node | "Path to node 26725" |
 | `connect_nodes` | Cheapest tree linking several nodes | "Connect these three notables for the fewest points" |
-| `allocate_nodes` | Apply node IDs and diff stats | "Allocate [12345,23456] on MyBuild.xml" |
+| `update_tree_delta` | Add or remove specific nodes | "Allocate [12345,23456] on the loaded build" |
 
 ### Phase 4 Tools (Require Lua Bridge)
 
